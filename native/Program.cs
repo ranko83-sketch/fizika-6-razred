@@ -459,7 +459,7 @@ namespace FizikaZaNadju
                     });
                 ");
 
-                core.Navigate("https://nadja.fizika/index.html?v=5");
+                core.Navigate("https://nadja.fizika/index.html?v=6");
             }
             catch (Exception ex)
             {
