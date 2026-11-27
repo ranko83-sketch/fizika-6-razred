@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Физика са Нађом · 6. разред (Цела књига)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Rubik:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
+</head>
+<body>
+  <!-- Full-viewport confetti canvas for positive animations -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand-btn" id="btn-home" title="Почетна страна · Цела књига">
+        <span class="brand-star">★</span>
+        <span class="brand-text">
+          <strong>Физика са Нађом</strong>
+          <small>Цела књига · 6. разред</small>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <div class="progress-pill" id="header-progress" title="Напредак кроз целу књигу">
+          <span class="pill-star">⭐</span>
+          <span id="total-stars">0</span>
+          <span class="pill-sep">·</span>
+          <span id="done-lessons">0/24</span>
+        </div>
+
+        <button class="btn-kontrolni-nav" id="btn-kontrolni-top">
+          <span>📝</span>
+          <span>Контролни Тренинг</span>
+        </button>
+
+        <button class="icon-pill" id="btn-script-toggle" title="Пребаци Ћирилицу / Латиницу">
+          <span class="no-translit" id="script-label">Ћир / Lat</span>
+        </button>
+
+        <button class="icon-pill" id="btn-sound-toggle" title="Укључи или искључи звук">
+          <span class="no-translit" id="sound-icon">🔊</span>
+        </button>
+
+        <button class="icon-pill" id="btn-fullscreen-toggle" title="Цео екран / Прозор (F11)">
+          <span class="no-translit" id="fs-icon">⛶</span>
+        </button>
+
+        <button class="icon-pill icon-pill-close hidden" id="btn-native-close" title="Затвори програм (Alt+F4)">
+          <span class="no-translit">✕</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-Width HD Desktop Shell (Persistent Chapter-Tree Sidebar + Widescreen Workspace) -->
+  <div class="desktop-shell">
+    <aside id="app-sidebar" class="app-sidebar" aria-label="Навигација кроз поглавља и лекције"></aside>
+    <main id="app-root" class="app-root"></main>
+  </div>
+
+  <!-- Positive Answer Celebration Toast (Google Flow Video + Praise) -->
+  <div id="celebration-toast" class="celebration-toast hidden" role="status" aria-live="polite">
+    <div class="celebration-toast-card">
+      <button class="toast-close" id="toast-close" aria-label="Затвори">✕</button>
+      <div class="toast-video-wrap">
+        <video id="toast-video" src="media/celebration.mp4" muted playsinline loop preload="auto"></video>
+      </div>
+      <div class="toast-copy">
+        <div class="toast-badge" id="toast-badge">✨ ТАЧАН ОДГОВОР! +1 ⭐</div>
+        <h4 id="toast-title">Браво, Нађо!</h4>
+        <p id="toast-sub">Одлично ти иде физика!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lesson / Exam Victory Celebration Modal (Google Flow Full Celebration) -->
+  <div id="victory-modal" class="victory-modal hidden" role="dialog" aria-modal="true">
+    <div class="victory-backdrop" id="victory-backdrop"></div>
+    <div class="victory-card">
+      <div class="victory-video-frame">
+        <video id="victory-video" src="media/celebration.mp4" muted playsinline loop preload="auto"></video>
+        <div class="victory-ribbon" id="victory-ribbon">🏆 ЧИСТА ПЕТИЦА!</div>
+      </div>
+      <div class="victory-body">
+        <h2 id="victory-title">Сјајно, Нађо!</h2>
+        <p id="victory-msg">Завршила си овај део лекције без грешке!</p>
+        <div class="victory-stars" id="victory-stars">⭐ ⭐ ⭐</div>
+        <div class="victory-actions">
+          <button class="btn btn-primary" id="victory-next">Настави даље →</button>
+          <button class="btn btn-soft" id="victory-close">Остани овде</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formula Cheat Sheet Floating Helper Button + Full-Book Drawer -->
+  <button class="fab-formulas" id="btn-formula-sheet" title="Подсетник свих формула 6. разреда">
+    <span>📐</span>
+    <span>Све формуле</span>
+  </button>
+
+  <aside class="formula-drawer hidden" id="formula-drawer" aria-label="Златни подсетник формула за 6. разред">
+    <div class="drawer-header">
+      <h3>📐 Златне формуле · 6. разред</h3>
+      <button class="drawer-close" id="drawer-close">✕</button>
+    </div>
+    <div class="drawer-content">
+      <div class="cheat-box cheat-teal">
+        <div class="cheat-title">📏 2. Мерења, Површина, Запремина и Грешке</div>
+        <div class="cheat-formulas">
+          <div class="formula-chip"><span class="math">1 m² = 100 dm² = 10 000 cm²</span></div>
+          <div class="formula-chip"><span class="math">1 dm³ = 1 L = 1000 cm³</span> <small>1 mL = 1 cm³</small></div>
+          <div class="formula-chip"><span class="math">V = V<sub>2</sub> − V<sub>1</sub></span> <small>мензура</small></div>
+          <div class="formula-chip"><span class="math">δ = (Δx / x<sub>sr</sub>) · 100%</span> <small>рел. грешка</small></div>
+        </div>
+      </div>
+
+      <div class="cheat-box cheat-gold">
+        <div class="cheat-title">🚀 3. Кретање (Троугао брзине & Магичних 3,6)</div>
+        <div class="cheat-formulas">
+          <div class="formula-chip"><span class="math">v = s / t</span> &nbsp; <span class="math">s = v · t</span> &nbsp; <span class="math">t = s / v</span></div>
+          <div class="formula-chip"><span class="math">km/h → m/s (÷ 3,6)</span> <small>m/s → km/h (× 3,6)</small></div>
+          <div class="formula-chip"><span class="math">v<sub>sr</sub> = s<sub>ук</sub> / t<sub>ук</sub></span> <small>средња брзина</small></div>
+          <div class="formula-chip"><span class="math">v<sub>r</sub> = v<sub>1</sub> ± v<sub>2</sub></span> <small>+ супротни, − исти</small></div>
+        </div>
+      </div>
+
+      <div class="cheat-box cheat-coral">
+        <div class="cheat-title">🧲 4. Силе, Опруга, Трење и Тежина</div>
+        <div class="cheat-formulas">
+          <div class="formula-chip"><span class="math">F<sub>R</sub> = F<sub>1</sub> ± F<sub>2</sub></span> <small>F<sub>R</sub> = 0 ⇔ v = const</small></div>
+          <div class="formula-chip"><span class="math">F = k · Δl</span> <small>еластична сила (Δl у m!)</small></div>
+          <div class="formula-chip"><span class="math">Q = m · g</span> <small>g = 9,81 N/kg</small></div>
+        </div>
+      </div>
+
+      <div class="cheat-box cheat-teal">
+        <div class="cheat-title">🧪 5. Густина тела</div>
+        <div class="cheat-formulas">
+          <div class="formula-chip"><span class="math">ρ = m / V</span> &nbsp; <span class="math">m = ρ · V</span> &nbsp; <span class="math">V = m / ρ</span></div>
+          <div class="formula-chip"><span class="math">1 g/cm³ = 1000 kg/m³</span> <small>ρ<sub>воде</sub> = 1000</small></div>
+          <div class="formula-chip"><span class="math">ρ<sub>t</sub> &gt; ρ<sub>f</sub> тоне · ρ<sub>t</sub> &lt; ρ<sub>f</sub> плива</span></div>
+        </div>
+      </div>
+
+      <div class="cheat-box cheat-gold">
+        <div class="cheat-title">🌊 6. Притисак и Паскалов закон</div>
+        <div class="cheat-formulas">
+          <div class="formula-chip"><span class="math">p = F / S</span> <small>1 Pa = 1 N/m² · 1 kPa = 1000 Pa</small></div>
+          <div class="formula-chip"><span class="math">p = ρ · g · h</span> <small>хидростатички</small></div>
+          <div class="formula-chip"><span class="math">p<sub>at</sub> = 101 325 Pa</span> <small>76 cm Hg</small></div>
+          <div class="formula-chip"><span class="math">F<sub>1</sub> / S<sub>1</sub> = F<sub>2</sub> / S<sub>2</sub></span> <small>хидраулична преса</small></div>
+        </div>
+      </div>
+
+      <div class="cheat-box cheat-navy">
+        <div class="cheat-title">📝 Златно правило за сваки контролни!</div>
+        <ol class="cheat-steps">
+          <li>Напиши <strong>Дато</strong> и шта се тражи (<span class="math">?</span>)</li>
+          <li><strong>Усклади јединице</strong> (<span class="math">cm² → m²</span>, <span class="math">km/h ↔ m/s</span>, <span class="math">g/cm³ → kg/m³</span>)</li>
+          <li>Напиши <strong>формулу словима</strong></li>
+          <li>Убаци бројеве са јединицама и израчунај!</li>
+        </ol>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modular Classic Scripts (100% compatible with direct file://, http:// AND WebView2 native exe!) -->
+  <script src="js/translit.js?v=5"></script>
+  <script src="js/celebrate.js?v=5"></script>
+  <script src="js/lessons-data.js?v=5"></script>
+  <script src="js/chapters-book-data.js?v=5"></script>
+  <script src="js/chapters-index.js?v=5"></script>
+  <script src="js/formula-animations.js?v=5"></script>
+  <script src="js/formula-animations-book.js?v=5"></script>
+  <script src="js/quiz-generator.js?v=5"></script>
+  <script src="js/quiz-generator-book.js?v=5"></script>
+  <script src="js/minigames.js?v=5"></script>
+  <script src="js/minigames-book.js?v=5"></script>
+  <script src="js/quiz-engine.js?v=5"></script>
+  <script src="js/kontrolni.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Windows / IDE / temp junk
+Thumbs.db
+desktop.ini
+*.log
+.DS_Store
+node_modules/
+_stage*/
+*.user
