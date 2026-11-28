@@ -755,7 +755,7 @@
               </div>
             `;
             if (!silentCelebration) {
-              Celebrate.celebrateAnswer(`Браво, Нађо! Задатак ${p.num} је за 5+!`, 'Одличан поступак са формулама и јединицама!');
+              Celebrate.celebrateAnswer(`Браво, Нађа! Задатак ${p.num} је за 5+!`, 'Одличан поступак са формулама и јединицама!');
             }
           } else {
             const issues = [];
@@ -834,7 +834,7 @@
         if (grade >= 4) {
           Celebrate.showVictoryModal({
             ribbon: grade === 5 ? '🏆 ОЦЕНА 5 — ЧИСТА ПЕТИЦА!' : '🌟 ОЦЕНА 4 — СЈАЈНО!',
-            title: grade === 5 ? 'Браво, Нађо! Спремна си за контролни!' : 'Одличан резултат, Нађо!',
+            title: grade === 5 ? 'Браво, Нађа! Спремна си за контролни!' : 'Одличан резултат, Нађа!',
             message: gradeText,
             stars: grade === 5 ? 3 : 2,
             nextLabel: '🎲 Генериши још један тест!',

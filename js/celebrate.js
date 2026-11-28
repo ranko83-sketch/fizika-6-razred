@@ -8,7 +8,7 @@
   let toastTimer = null;
 
   const PRAISE_TITLES = [
-    'Браво, Нађо! 🌟',
+    'Браво, Нађа! 🌟',
     'Сјајно, чиста петица! 🚀',
     'Тачно као штоперица! ⏱️',
     'Мајсторски урађено! 🏆',
@@ -211,7 +211,7 @@
 
     if (!modal) return;
     rEl.textContent = Translit.formatText(ribbon || '🏆 ОДЛИЧАН РЕЗУЛТАТ!');
-    tEl.textContent = Translit.formatText(title || 'Браво, Нађо!');
+    tEl.textContent = Translit.formatText(title || 'Браво, Нађа!');
     mEl.textContent = Translit.formatText(message || 'Одлично си савладала овај део градива!');
     sEl.textContent = '⭐'.repeat(Math.max(1, stars)) + '☆'.repeat(Math.max(0, 3 - stars));
 

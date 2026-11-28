@@ -23,7 +23,7 @@
       if (idx >= items.length) {
         container.innerHTML = `
           <div class="game-feedback ok" style="text-align:center;padding:22px;">
-            <h3 style="margin:0 0 8px;">🏆 Браво, Нађо! Освојила си ${score} / ${items.length}!</h3>
+            <h3 style="margin:0 0 8px;">🏆 Браво, Нађа! Освојила си ${score} / ${items.length}!</h3>
             <p style="margin:0 0 14px;">${winMsg}</p>
             <button class="btn btn-primary btn-sm" id="sg-restart">🔄 Играј поново</button>
           </div>
@@ -55,7 +55,7 @@
           if (ok) {
             score++;
             fb.innerHTML = `<div class="game-feedback ok">✅ Тачно! ${cur.why}</div>`;
-            Celebrate.celebrateAnswer('Браво, Нађо! ⭐', cur.why);
+            Celebrate.celebrateAnswer('Браво, Нађа! ⭐', cur.why);
           } else {
             const rightCat = categories.find((c) => c.id === cur.cat);
             fb.innerHTML = `<div class="game-feedback err">💡 Није баш — тачна група је <strong>${rightCat ? rightCat.label : ''}</strong>! ${cur.why}</div>`;

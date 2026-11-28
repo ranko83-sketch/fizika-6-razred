@@ -103,7 +103,7 @@
           const fb = chBox.querySelector('#ref-ch-fb');
           fb.innerHTML = `
             <div class="game-feedback ${ok ? 'ok' : 'err'}">
-              ${ok ? '✅ Браво, Нађо!' : '💡 Није баш тако — погледај зашто:'} ${ch.explain}
+              ${ok ? '✅ Браво, Нађа!' : '💡 Није баш тако — погледај зашто:'} ${ch.explain}
               <div style="margin-top:8px;">
                 <button class="btn btn-soft btn-sm" id="btn-ref-next">${challengeIdx < challenges.length - 1 ? 'Следећи изазов →' : '🔄 Понови изазове'}</button>
               </div>

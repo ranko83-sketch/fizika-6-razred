@@ -170,7 +170,7 @@
           setTimeout(() => {
             Celebrate.showVictoryModal({
               ribbon: ratio === 1 ? '🏆 ЧИСТА ПЕТИЦА!' : '🌟 ОДЛИЧАН НАПРЕДАК!',
-              title: ratio === 1 ? 'Браво, Нађо! Све тачно!' : `Супер, Нађо! (${ok}/${total})`,
+              title: ratio === 1 ? 'Браво, Нађа! Све тачно!' : `Супер, Нађа! (${ok}/${total})`,
               message: ratio === 1
                 ? `Савршено си савладала „${lesson.shortTitle}“! Можеш генерисати нове задатке или наставити даље.`
                 : `Одлично урађено! Погледај објашњења испод или пробај нове задатке.`,
@@ -192,7 +192,7 @@
         if (isCorrect) {
           expHost.innerHTML = `
             <div class="explanation-box is-right">
-              <div class="explanation-title">✅ Тачно! Браво, Нађо!</div>
+              <div class="explanation-title">✅ Тачно! Браво, Нађа!</div>
               <div>${q.explainRight}</div>
               ${q.trick ? `<div class="explanation-trick">💡 Запамти: ${q.trick}</div>` : ''}
             </div>
