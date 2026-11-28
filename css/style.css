@@ -206,6 +206,33 @@ img, video {
 .icon-pill-close.hidden {
   display: none;
 }
+.btn-portal-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+  border-color: #93c5fd;
+  color: #1e3a8a;
+  white-space: nowrap;
+}
+.btn-portal-back:hover {
+  background: linear-gradient(135deg, #dbeafe, #bae6fd);
+  border-color: #3b82f6;
+  color: #1e40af;
+  transform: translateY(-1px);
+}
+.sb-portal-link {
+  text-decoration: none;
+  background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+  border: 1.5px solid #bfdbfe;
+  color: #1e3a8a !important;
+  margin-bottom: 6px;
+}
+.sb-portal-link:hover {
+  background: #dbeafe;
+  border-color: #60a5fa;
+}
 
 /* ---------- Full HD Desktop Shell & Persistent Sidebar ---------- */
 .desktop-shell {
@@ -2508,6 +2535,10 @@ img, video {
 @media (max-width: 420px) {
   .brand-text small {
     display: none;
+  }
+  .btn-portal-back {
+    padding: 6px 9px;
+    font-size: 0.78rem;
   }
   .btn-kontrolni-nav {
     padding: 6px 10px;

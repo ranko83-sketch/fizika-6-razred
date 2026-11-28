@@ -88,6 +88,15 @@
     cleanups = [];
   }
 
+  function getPortalUrl() {
+    const h = window.location.hostname;
+    const p = window.location.pathname || '';
+    if ((h === '127.0.0.1' || h === 'localhost') && /\/nadja-[^/]+\//.test(p)) {
+      return '../nadja-skola/index.html';
+    }
+    return 'https://ranko83-sketch.github.io/nadja-6-razred/';
+  }
+
   /* ===================== MOBILE DRAWER & CANVAS ZOOM HELPERS ===================== */
   function openMobileDrawer() {
     const sb = document.getElementById('app-sidebar');
@@ -138,6 +147,10 @@
           <strong>📚 Садржај књиге</strong>
           <button type="button" class="sb-mobile-close" id="sb-mobile-close" aria-label="Затвори мени">✕</button>
         </div>
+        <a class="sb-nav-item sb-portal-link" id="sb-portal-link" href="${getPortalUrl()}" title="Врати се на избор свих књига">
+          <span class="sb-ico">🏫</span>
+          <span class="sb-lbl">← Избор књига (Сви предмети)</span>
+        </a>
         <button class="sb-nav-item sb-home ${currentRoute.type === 'home' ? 'active' : ''}" id="sb-home">
           <span class="sb-ico">📚</span>
           <span class="sb-lbl">Цела књига (6 погл.)</span>
@@ -624,6 +637,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     updateHeaderStats();
 
+    const portalBtn = document.getElementById('btn-portal-back');
+    if (portalBtn) portalBtn.href = getPortalUrl();
     document.getElementById('btn-home').addEventListener('click', () => { closeMobileDrawer(); openHome(); });
     document.getElementById('btn-kontrolni-top').addEventListener('click', () => { closeMobileDrawer(); openKontrolni('ch3'); });
     const mobMenuBtn = document.getElementById('btn-mobile-menu');
