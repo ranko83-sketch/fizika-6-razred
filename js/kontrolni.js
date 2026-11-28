@@ -8,7 +8,17 @@
    Обавезно проверава: Корак 1 (подаци/претварање) + Корак 2 (формула) + Корак 3 (број + јединица)!
    ========================================================= */
 (function (global) {
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const lastPickVal = {};
+  function pickNew(slotKey, arr) {
+    if (!arr || arr.length === 0) return undefined;
+    if (arr.length === 1) return arr[0];
+    const prev = lastPickVal[slotKey];
+    const candidates = prev === undefined ? arr : arr.filter((x) => JSON.stringify(x) !== prev);
+    const pool = candidates.length > 0 ? candidates : arr;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    lastPickVal[slotKey] = JSON.stringify(chosen);
+    return chosen;
+  }
 
   function fmt(num) {
     const rounded = Math.round(num * 1000) / 1000;
@@ -148,16 +158,41 @@
   }
 
   function genCh3Random() {
-    const p1 = buildConvertProblem(pick([36, 54, 72, 90, 108, 126, 144, 63, 45]));
-    const p2s = pick([{ subj: 'Путнички аутомобил', s: 600, t: 30 }, { subj: 'Аутобус', s: 450, t: 30 }, { subj: 'Тркачки ауто', s: 800, t: 20 }, { subj: 'Воз', s: 900, t: 36 }]);
-    const p3s = pick([{ subj: 'мотоциклиста', vMs: 15, tH: 2 }, { subj: 'бициклиста', vMs: 5, tH: 3.5 }, { subj: 'аутомобил', vMs: 20, tH: 1.5 }, { subj: 'брод', vMs: 10, tH: 4.5 }]);
-    const p4s = pick([{ subj: 'Авион', vMs: 200, sKm: 2160 }, { subj: 'Авион', vMs: 250, sKm: 2250 }, { subj: 'Брзи воз', vMs: 50, sKm: 450 }, { subj: 'Авион', vMs: 150, sKm: 1890 }]);
+    const p1 = buildConvertProblem(pickNew('ch3_p1', [36, 45, 54, 63, 72, 90, 108, 126, 144, 162]));
+    const p2s = pickNew('ch3_p2', [
+      { subj: 'Путнички аутомобил', s: 600, t: 30 },
+      { subj: 'Аутобус', s: 450, t: 30 },
+      { subj: 'Тркачки ауто', s: 800, t: 20 },
+      { subj: 'Воз', s: 900, t: 36 },
+      { subj: 'Теретни камион', s: 360, t: 24 },
+      { subj: 'Мотоцикл', s: 500, t: 25 }
+    ]);
+    const p3s = pickNew('ch3_p3', [
+      { subj: 'мотоциклиста', vMs: 15, tH: 2 },
+      { subj: 'бициклиста', vMs: 5, tH: 3.5 },
+      { subj: 'аутомобил', vMs: 20, tH: 1.5 },
+      { subj: 'брод', vMs: 10, tH: 4.5 },
+      { subj: 'воз', vMs: 25, tH: 2 },
+      { subj: 'аутобус', vMs: 12, tH: 2.5 }
+    ]);
+    const p4s = pickNew('ch3_p4', [
+      { subj: 'Авион', vMs: 200, sKm: 2160 },
+      { subj: 'Авион', vMs: 250, sKm: 2250 },
+      { subj: 'Брзи воз', vMs: 50, sKm: 450 },
+      { subj: 'Авион', vMs: 150, sKm: 1890 },
+      { subj: 'Млазни авион', vMs: 300, sKm: 2700 },
+      { subj: 'Супербрзи воз', vMs: 100, sKm: 900 }
+    ]);
     return [p1, buildFindSpeedProblem(p2s.subj, p2s.s, p2s.t), buildFindDistanceProblem(p3s.subj, p3s.vMs, p3s.tH), buildFindTimeProblem(p4s.subj, p4s.vMs, p4s.sKm)];
   }
 
   /* ===================== CHAPTER 2: МЕРЕЊА ===================== */
   function genCh2Exam() {
-    const aCm = pick([150, 200, 210, 250]), bCm = pick([60, 80, 100]);
+    const dim = pickNew('ch2_p1', [
+      { a: 150, b: 80 }, { a: 200, b: 80 }, { a: 210, b: 100 },
+      { a: 250, b: 100 }, { a: 180, b: 60 }, { a: 240, b: 80 }
+    ]);
+    const aCm = dim.a, bCm = dim.b;
     const sM2 = Math.round((aCm / 100) * (bCm / 100) * 100) / 100;
     const p1 = {
       num: 1,
@@ -179,7 +214,11 @@
       trick: 'Претвори странице у метре пре множења (или подели cm² са 10 000)!'
     };
 
-    const v1 = pick([30, 40, 45]), dv = pick([24, 28, 36]);
+    const men = pickNew('ch2_p2', [
+      { v1: 30, dv: 24 }, { v1: 40, dv: 28 }, { v1: 45, dv: 36 },
+      { v1: 50, dv: 25 }, { v1: 35, dv: 45 }, { v1: 60, dv: 32 }
+    ]);
+    const v1 = men.v1, dv = men.dv;
     const p2 = {
       num: 2,
       statement: `2. У мензури је ${v1} mL воде. Потапањем камена ниво порасте на ${v1 + dv} mL. Колика је запремина камена?`,
@@ -200,7 +239,11 @@
       trick: 'Мензура: одузимаш почетни од коначног нивоа (1 mL = 1 cm³)!'
     };
 
-    const aD = pick([4, 5]), bD = pick([3, 4]), cD = pick([2, 3]);
+    const aq = pickNew('ch2_p3', [
+      { a: 4, b: 3, c: 2 }, { a: 5, b: 3, c: 2 }, { a: 5, b: 4, c: 2 },
+      { a: 5, b: 4, c: 3 }, { a: 6, b: 3, c: 2 }, { a: 6, b: 4, c: 3 }
+    ]);
+    const aD = aq.a, bD = aq.b, cD = aq.c;
     const volL = aD * bD * cD;
     const p3 = {
       num: 3,
@@ -222,7 +265,10 @@
       trick: '1 литар = 1 кубни дециметар (dm³)!'
     };
 
-    const errSet = pick([{ x: 200, dx: 4, d: 2 }, { x: 250, dx: 5, d: 2 }, { x: 500, dx: 5, d: 1 }, { x: 100, dx: 3, d: 3 }]);
+    const errSet = pickNew('ch2_p4', [
+      { x: 200, dx: 4, d: 2 }, { x: 250, dx: 5, d: 2 }, { x: 500, dx: 5, d: 1 },
+      { x: 100, dx: 3, d: 3 }, { x: 400, dx: 8, d: 2 }, { x: 100, dx: 4, d: 4 }
+    ]);
     const p4 = {
       num: 4,
       statement: `4. Резултат мерења дужине гласи l = (${errSet.x} ± ${errSet.dx}) cm. Израчунај релативну грешку δ у процентима.`,
@@ -247,7 +293,11 @@
 
   /* ===================== CHAPTER 4: СИЛЕ ===================== */
   function genCh4Exam() {
-    const f1 = pick([20, 30, 40]), f2 = pick([50, 60, 70]), f3 = pick([35, 45, 55]);
+    const fSet = pickNew('ch4_p1', [
+      { f1: 20, f2: 50, f3: 35 }, { f1: 30, f2: 60, f3: 45 }, { f1: 40, f2: 70, f3: 55 },
+      { f1: 25, f2: 65, f3: 40 }, { f1: 35, f2: 55, f3: 30 }, { f1: 45, f2: 55, f3: 50 }
+    ]);
+    const f1 = fSet.f1, f2 = fSet.f2, f3 = fSet.f3;
     const fr = Math.abs(f1 + f2 - f3);
     const p1 = {
       num: 1,
@@ -269,7 +319,11 @@
       trick: 'Исти смер сабираш (+), супротни одузимаш (−)!'
     };
 
-    const k = pick([50, 100, 200]), dlCm = pick([4, 5, 8, 10]);
+    const spr = pickNew('ch4_p2', [
+      { k: 50, dl: 4 }, { k: 100, dl: 5 }, { k: 200, dl: 8 },
+      { k: 100, dl: 10 }, { k: 50, dl: 12 }, { k: 250, dl: 4 }
+    ]);
+    const k = spr.k, dlCm = spr.dl;
     const fSpr = Math.round(k * (dlCm / 100) * 100) / 100;
     const p2 = {
       num: 2,
@@ -291,7 +345,11 @@
       trick: 'Уз k у N/m издужење Δl УВЕК претвори у метре!'
     };
 
-    const a1 = pick([200, 250, 300]), a2 = pick([150, 200, 250]);
+    const trSet = pickNew('ch4_p3', [
+      { a1: 200, a2: 150 }, { a1: 250, a2: 200 }, { a1: 300, a2: 250 },
+      { a1: 180, a2: 120 }, { a1: 220, a2: 180 }, { a1: 350, a2: 150 }
+    ]);
+    const a1 = trSet.a1, a2 = trSet.a2;
     const p3 = {
       num: 3,
       statement: `3. Два дечака гурају аутомобил РАВНОМЕРНО праволинијски у истом смеру силама ${a1} N и ${a2} N. Колика је сила трења?`,
@@ -312,7 +370,7 @@
       trick: 'Чим пише „равномерно“ → сила трења једнака је укупној вучној сили!'
     };
 
-    const m = pick([10, 20, 40, 50]);
+    const m = pickNew('ch4_p4', [10, 20, 30, 40, 50, 60]);
     const qVal = Math.round(m * 9.81 * 100) / 100;
     const p4 = {
       num: 4,
@@ -338,7 +396,10 @@
 
   /* ===================== CHAPTER 5: ГУСТИНА ===================== */
   function genCh5Exam() {
-    const mat = pick([{ n: 'алуминијума', g: 2.7 }, { n: 'гвожђа', g: 7.8 }, { n: 'живе', g: 13.6 }, { n: 'дрвета', g: 0.8 }]);
+    const mat = pickNew('ch5_p1', [
+      { n: 'алуминијума', g: 2.7 }, { n: 'гвожђа', g: 7.8 }, { n: 'живе', g: 13.6 },
+      { n: 'дрвета', g: 0.8 }, { n: 'бакра', g: 8.9 }, { n: 'леда', g: 0.9 }
+    ]);
     const p1 = {
       num: 1,
       statement: `1. Претвори густину ${mat.n} од ${fmt(mat.g)} g/cm³ у основну SI јединицу kg/m³.`,
@@ -359,7 +420,10 @@
       trick: 'Из g/cm³ у kg/m³ УВЕК множиш са 1000!'
     };
 
-    const s2 = pick([{ m: 540, v: 200, r: 2.7 }, { m: 390, v: 50, r: 7.8 }, { m: 160, v: 200, r: 0.8 }]);
+    const s2 = pickNew('ch5_p2', [
+      { m: 540, v: 200, r: 2.7 }, { m: 390, v: 50, r: 7.8 }, { m: 160, v: 200, r: 0.8 },
+      { m: 1360, v: 100, r: 13.6 }, { m: 270, v: 100, r: 2.7 }, { m: 450, v: 500, r: 0.9 }
+    ]);
     const p2 = {
       num: 2,
       statement: `2. Комад метала масе m = ${s2.m} g има запремину V = ${s2.v} cm³. Израчунај његову густину.`,
@@ -380,7 +444,11 @@
       trick: 'Густина је МАСА кроз ЗАПРЕМИНУ (ρ = m / V)!'
     };
 
-    const r3 = pick([0.8, 2.7, 7.8]), v3 = pick([100, 200, 250]);
+    const mSet3 = pickNew('ch5_p3', [
+      { r: 0.8, v: 200 }, { r: 2.7, v: 100 }, { r: 7.8, v: 100 },
+      { r: 2.7, v: 200 }, { r: 7.8, v: 200 }, { r: 0.8, v: 250 }
+    ]);
+    const r3 = mSet3.r, v3 = mSet3.v;
     const m3 = Math.round(r3 * v3);
     const p3 = {
       num: 3,
@@ -402,7 +470,11 @@
       trick: 'Из троугла густине: m = ρ · V!'
     };
 
-    const mm = pick([50, 60]), v4 = 100, r4 = pick([0.8, 1.0, 1.2]);
+    const liqSet = pickNew('ch5_p4', [
+      { mm: 50, v4: 100, r4: 0.8 }, { mm: 60, v4: 100, r4: 1.0 }, { mm: 50, v4: 100, r4: 1.2 },
+      { mm: 70, v4: 200, r4: 0.8 }, { mm: 80, v4: 200, r4: 1.1 }, { mm: 65, v4: 100, r4: 0.9 }
+    ]);
+    const mm = liqSet.mm, v4 = liqSet.v4, r4 = liqSet.r4;
     const mLiq = Math.round(v4 * r4);
     const p4 = {
       num: 4,
@@ -428,7 +500,10 @@
 
   /* ===================== CHAPTER 6: ПРИТИСАК ===================== */
   function genCh6Exam() {
-    const s1 = pick([{ f: 500, sCm: 2500, ans: 2000 }, { f: 600, sCm: 2000, ans: 3000 }, { f: 400, sCm: 500, ans: 8000 }]);
+    const s1 = pickNew('ch6_p1', [
+      { f: 500, sCm: 2500, ans: 2000 }, { f: 600, sCm: 2000, ans: 3000 }, { f: 400, sCm: 500, ans: 8000 },
+      { f: 800, sCm: 4000, ans: 2000 }, { f: 900, sCm: 1500, ans: 6000 }, { f: 750, sCm: 2500, ans: 3000 }
+    ]);
     const p1 = {
       num: 1,
       statement: `1. Сандук тежине F = ${s1.f} N ослања се на површину S = ${s1.sCm} cm². Израчунај притисак на под (у Pa).`,
@@ -449,7 +524,7 @@
       trick: 'За Pa увек претвори cm² у m² дељењем са 10 000!'
     };
 
-    const h2Cm = pick([40, 50, 80, 120]);
+    const h2Cm = pickNew('ch6_p2', [40, 50, 60, 80, 100, 120]);
     const h2 = h2Cm / 100;
     const p2Ans = Math.round(1000 * 9.81 * h2);
     const p2 = {
@@ -472,7 +547,7 @@
       trick: 'Дубину h увек претвори у метре (÷ 100)!'
     };
 
-    const h3 = pick([2, 3, 4, 5]);
+    const h3 = pickNew('ch6_p3', [2, 3, 4, 5, 6, 8]);
     const p3Given = 1000 * 10 * h3;
     const p3 = {
       num: 3,
@@ -494,8 +569,12 @@
       trick: 'Прво претвори kPa у Pa (× 1000), па подели са (ρ · g)!'
     };
 
-    const s1p = pick([10, 20]), mult = pick([15, 20, 25]);
-    const s2p = s1p * mult, f1p = pick([50, 100, 120]);
+    const pressSet = pickNew('ch6_p4', [
+      { s1: 10, mult: 15, f1: 50 }, { s1: 10, mult: 20, f1: 100 }, { s1: 20, mult: 15, f1: 120 },
+      { s1: 20, mult: 25, f1: 50 }, { s1: 15, mult: 20, f1: 60 }, { s1: 10, mult: 25, f1: 80 }
+    ]);
+    const s1p = pressSet.s1, mult = pressSet.mult;
+    const s2p = s1p * mult, f1p = pressSet.f1;
     const f2p = f1p * mult;
     const p4 = {
       num: 4,
@@ -582,16 +661,33 @@
     }
   };
 
+  const lastStatementsByCh = {};
+  function generateFresh(chKey, excludeStatements) {
+    const cfg = EXAM_CONFIGS[chKey];
+    if (!cfg) return [];
+    const prevSet = new Set(excludeStatements || lastStatementsByCh[chKey] || []);
+    let candidate = cfg.generateRandom();
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const hasOverlap = prevSet.size > 0 && candidate.some((p) => prevSet.has(p.statement));
+      if (!hasOverlap) break;
+      candidate = cfg.generateRandom();
+    }
+    lastStatementsByCh[chKey] = candidate.map((p) => p.statement);
+    return candidate;
+  }
+
   function renderKontrolniView(root, onSaveBestGrade, initialChapterKey = 'ch3') {
     let activeKey = EXAM_CONFIGS[initialChapterKey] ? initialChapterKey : 'ch3';
     let mode = activeKey === 'ch3' ? 'photo' : 'random';
     let problems = EXAM_CONFIGS[activeKey].getInitial();
+    lastStatementsByCh[activeKey] = problems.map((p) => p.statement);
     let results = {};
 
     function switchChapter(key) {
       activeKey = EXAM_CONFIGS[key] ? key : 'ch3';
       mode = activeKey === 'ch3' ? 'photo' : 'random';
       problems = EXAM_CONFIGS[activeKey].getInitial();
+      lastStatementsByCh[activeKey] = problems.map((p) => p.statement);
       results = {};
       draw();
     }
@@ -634,7 +730,7 @@
           <div class="sheet-header">
             <div class="student-line">Име и презиме ученика: <strong>Нађа ⭐</strong> · ${cfg.title} ${cfg.hasPhotoMode && mode === 'photo' ? '(Примери са слике!)' : '(Вежбовна варијанта)'}</div>
             <div class="teacher-warning">
-              ⚠️ Задатке решавати искључиво преко формула. Тачно решење без формула и поступка решавања неће се бодовати!
+              ⚠️ На контролном ОБАВЕЗНО напиши цео поступак на папиру преко формула (1. Дато и претварање → 2. Формула словима → 3. Замена бројева → 4. Резултат са мерном јединицом)! Изабери сва 3 корака испод да би се решење бодовало:
             </div>
           </div>
 
@@ -664,7 +760,8 @@
       }
       const triggerRandom = () => {
         mode = 'random';
-        problems = cfg.generateRandom();
+        const currentStmts = problems.map((p) => p.statement);
+        problems = generateFresh(activeKey, currentStmts);
         results = {};
         draw();
       };
@@ -856,6 +953,7 @@
 
   global.Kontrolni = {
     renderKontrolniView,
-    EXAM_CONFIGS
+    EXAM_CONFIGS,
+    generateFresh
   };
 })(window);

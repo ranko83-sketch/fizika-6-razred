@@ -13,10 +13,23 @@
     return Number(cleaned);
   }
 
+  function shuffleCopy(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
   function renderLessonQuiz(container, lesson, onLessonComplete) {
     let setNumber = 1;
     let isGeneratedSet = false;
+    let postupakMode = 'guided';
     let currentQuestions = lesson.quiz;
+    if (global.QuizGenerator && global.QuizGenerator.seedBaseTexts) {
+      global.QuizGenerator.seedBaseTexts(lesson.id, (lesson.quiz || []).map((q) => q.text));
+    }
 
     const chapter = global.BookIndex ? global.BookIndex.getChapterOfLesson(lesson.id) : null;
     const nextInCh = global.BookIndex ? global.BookIndex.getNextInChapter(lesson.id) : null;
@@ -71,6 +84,9 @@
         setNumber = 1;
         isGeneratedSet = false;
         currentQuestions = lesson.quiz;
+        if (global.QuizGenerator && global.QuizGenerator.seedBaseTexts) {
+          global.QuizGenerator.seedBaseTexts(lesson.id, (currentQuestions || []).map((q) => q.text));
+        }
         mountCurrentSet(true);
       }
 
@@ -182,7 +198,7 @@
         }
       }
 
-      function renderExplanation(card, q, isCorrect, userDisplay) {
+      function renderExplanation(card, q, isCorrect, userDisplay, customWrongHtml = '') {
         const expHost = card.querySelector('.q-explanation-host');
         if (!expHost) return;
 
@@ -204,6 +220,7 @@
               <div style="font-size:0.9rem;color:#9f1239;margin-bottom:6px;">
                 Твој одговор: <strong>${userDisplay}</strong>
               </div>
+              ${customWrongHtml}
               <div class="explanation-steps">${q.explainWrong}</div>
               ${q.trick ? `<div class="explanation-trick">🌟 Трик за памћење: ${q.trick}</div>` : ''}
               <div class="explanation-actions">
@@ -236,14 +253,51 @@
         } else {
           const inp = card.querySelector('.quiz-num-input');
           const btn = card.querySelector('.btn-check-num');
+          const s1 = card.querySelector('.postupak-s1');
+          const s2 = card.querySelector('.postupak-s2');
+          const uSel = card.querySelector('.quiz-unit-select');
+          card.querySelectorAll('.step-box').forEach((b) => {
+            b.classList.remove('step-ok', 'step-bad');
+            b.style.borderColor = '';
+          });
+          if (s1) {
+            s1.disabled = false;
+            s1.value = '';
+            s1.style.borderColor = '';
+          }
+          if (s2) {
+            s2.disabled = false;
+            s2.value = '';
+            s2.style.borderColor = '';
+          }
+          if (uSel) {
+            uSel.disabled = false;
+            uSel.value = '';
+            uSel.style.borderColor = '';
+          }
           if (inp) {
             inp.disabled = false;
             inp.value = '';
+            inp.style.borderColor = '';
             inp.focus();
           }
           if (btn) btn.disabled = false;
         }
       }
+
+      const hasNumeric = currentQuestions.some((q) => q.type === 'number');
+      const postupakBannerHtml = hasNumeric ? `
+        <div class="postupak-banner">
+          <div class="postupak-banner-text">
+            <strong>📝 Златно правило · Цео поступак је обавезан!</strong>
+            <span>На папиру увек пиши: <b>1. Дато и претварање</b> → <b>2. Формулу словима</b> → <b>3. Замену бројева и јединицу</b>.</span>
+          </div>
+          <div class="postupak-mode-pills">
+            <button type="button" class="postupak-pill ${postupakMode === 'guided' ? 'active' : ''}" data-pmode="guided">✍️ Вођени цео поступак (3 корака)</button>
+            <button type="button" class="postupak-pill ${postupakMode === 'paper' ? 'active' : ''}" data-pmode="paper">📄 Урадила сам на папиру (брз унос)</button>
+          </div>
+        </div>
+      ` : '';
 
       container.innerHTML = `
         <div class="quiz-header">
@@ -259,9 +313,20 @@
             <div class="quiz-score-badge">Тачно: 0 / ${currentQuestions.length}</div>
           </div>
         </div>
+        ${postupakBannerHtml}
         <div class="quiz-list"></div>
         <div id="quiz-summary-host"></div>
       `;
+
+      container.querySelectorAll('.postupak-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const nextMode = pill.dataset.pmode;
+          if (nextMode && nextMode !== postupakMode) {
+            postupakMode = nextMode;
+            mountCurrentSet(false);
+          }
+        });
+      });
 
       container.querySelector('#btn-hdr-gen-new').addEventListener('click', generateFreshSet);
       const hdrBase = container.querySelector('#btn-hdr-base');
@@ -273,6 +338,10 @@
         const card = document.createElement('div');
         card.className = 'quiz-card';
         card.dataset.qid = q.id;
+
+        const post = (q.type === 'number' && postupakMode === 'guided' && global.QuizPostupak)
+          ? global.QuizPostupak.getPostupak(lesson.id, q)
+          : null;
 
         let interactiveHtml = '';
         if (q.type === 'mc') {
@@ -286,6 +355,49 @@
               `).join('')}
             </div>
           `;
+        } else if (post) {
+          const s1Opts = shuffleCopy(post.step1Options || []);
+          const s2Opts = shuffleCopy(post.formulaOptions || []);
+          const uOpts = (post.unitChoices && post.unitChoices.length) ? post.unitChoices : [q.unit || ''];
+          interactiveHtml = `
+            <div class="postupak-notebook-box">
+              <div class="postupak-nb-head">📒 Писани поступак у 3 корака (прати исти редослед као на папиру):</div>
+              <div class="step-grid">
+                <div class="step-box" data-step="1">
+                  <label>${post.step1Label}</label>
+                  <select class="postupak-s1">
+                    <option value="">— Изабери корак 1 —</option>
+                    ${s1Opts.map((o) => `<option value="${o.val}">${o.text}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="step-box" data-step="2">
+                  <label>${post.formulaLabel}</label>
+                  <select class="postupak-s2">
+                    <option value="">— Изабери формулу —</option>
+                    ${s2Opts.map((o) => `<option value="${o.val}">${o.text}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="step-box" data-step="3">
+                  <label>Корак 3 · Број и мерна јединица</label>
+                  <div class="inline-pair">
+                    <input type="text" inputmode="decimal" class="quiz-num-input" placeholder="${q.placeholder || 'Упиши број...'}" aria-label="Упиши одговор" />
+                    <select class="quiz-unit-select no-translit" aria-label="Изабери мерну јединицу">
+                      <option value="">Јединица</option>
+                      ${uOpts.map((u) => `<option value="${u}">${u}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <details class="postupak-scratch-wrap">
+                <summary>📝 Помоћна свеска за поступак (или пиши на папиру)</summary>
+                <textarea class="postupak-scratch" rows="2" placeholder="Дато: ...&#10;Формула и замена бројева: ..."></textarea>
+              </details>
+              <div class="postupak-actions">
+                <button class="btn btn-primary btn-sm btn-check-num">Провери цео поступак ✓</button>
+                <span class="postupak-missing-msg" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+          `;
         } else {
           interactiveHtml = `
             <div class="quiz-input-row">
@@ -293,6 +405,7 @@
               <span class="quiz-unit-label no-translit">${q.unit || ''}</span>
               <button class="btn btn-primary btn-sm btn-check-num">Провери ✓</button>
             </div>
+            <div class="paper-note-mini">📄 Прво напиши <b>Дато</b>, <b>формулу</b> и <b>замену бројева</b> на папиру, па упиши резултат!</div>
           `;
         }
 
@@ -331,21 +444,76 @@
         } else {
           const inp = card.querySelector('.quiz-num-input');
           const checkBtn = card.querySelector('.btn-check-num');
+          const s1El = card.querySelector('.postupak-s1');
+          const s2El = card.querySelector('.postupak-s2');
+          const uSel = card.querySelector('.quiz-unit-select');
+          const missMsg = card.querySelector('.postupak-missing-msg');
+
           const submitNum = () => {
+            if (missMsg) missMsg.textContent = '';
             const val = parseUserNumber(inp.value);
-            if (Number.isNaN(val)) {
+            if (post) {
+              const missing = [];
+              if (!s1El.value) { s1El.style.borderColor = '#fb7185'; missing.push('корак 1'); } else { s1El.style.borderColor = ''; }
+              if (!s2El.value) { s2El.style.borderColor = '#fb7185'; missing.push('формулу'); } else { s2El.style.borderColor = ''; }
+              if (Number.isNaN(val)) { inp.style.borderColor = '#fb7185'; missing.push('број'); } else { inp.style.borderColor = ''; }
+              if (!uSel.value) { uSel.style.borderColor = '#fb7185'; missing.push('мерну јединицу'); } else { uSel.style.borderColor = ''; }
+              if (missing.length > 0) {
+                if (missMsg) missMsg.textContent = Translit.formatText(`Допуни прво: ${missing.join(', ')}.`);
+                if (!s1El.value) s1El.focus();
+                else if (!s2El.value) s2El.focus();
+                else if (Number.isNaN(val)) inp.focus();
+                else uSel.focus();
+                return;
+              }
+            } else if (Number.isNaN(val)) {
               inp.focus();
               inp.style.borderColor = '#fb7185';
               return;
             }
+
             inp.style.borderColor = '';
             const tol = q.tolerance ?? 0.05;
-            const isCorrect = Math.abs(val - q.answer) <= tol;
+            const numOk = Math.abs(val - q.answer) <= tol;
+            let isCorrect = numOk;
+            let customWrongHtml = '';
+
+            if (post) {
+              const ok1 = s1El.value === 'ok';
+              const ok2 = s2El.value === 'ok';
+              const expectedUnit = String(q.unit || '').trim();
+              const okUnit = expectedUnit === '' ? true : uSel.value === expectedUnit;
+              const ok3 = numOk && okUnit;
+              isCorrect = ok1 && ok2 && ok3;
+
+              const b1 = card.querySelector('.step-box[data-step="1"]');
+              const b2 = card.querySelector('.step-box[data-step="2"]');
+              const b3 = card.querySelector('.step-box[data-step="3"]');
+              [b1, b2, b3].forEach((b) => { if (b) b.classList.remove('step-ok', 'step-bad'); });
+              if (b1) b1.classList.add(ok1 ? 'step-ok' : 'step-bad');
+              if (b2) b2.classList.add(ok2 ? 'step-ok' : 'step-bad');
+              if (b3) b3.classList.add(ok3 ? 'step-ok' : 'step-bad');
+
+              s1El.disabled = true;
+              s2El.disabled = true;
+              uSel.disabled = true;
+
+              if (!isCorrect) {
+                const errs = [];
+                if (!ok1) errs.push('• <strong>Корак 1 (Дато и претварање):</strong> изабрани податак или претварање јединице није тачно.');
+                if (!ok2) errs.push('• <strong>Корак 2 (Формула):</strong> изабрана формула не одговара траженој величини.');
+                if (!numOk) errs.push('• <strong>Корак 3 (Број):</strong> добијени број није тачан — провери рачун у корацима испод.');
+                if (!okUnit) errs.push(`• <strong>Корак 3 (Јединица):</strong> изабрала си <b>${uSel.value}</b>, а тачна јединица је <b>${expectedUnit}</b>.`);
+                customWrongHtml = `<div class="postupak-step-issues">${errs.join('<br>')}</div>`;
+              }
+            }
+
             inp.disabled = true;
             checkBtn.disabled = true;
-            const display = `${inp.value.trim()} ${q.unit || ''}`.trim();
+            const chosenUnit = post ? uSel.value : (q.unit || '');
+            const display = `${inp.value.trim()} ${chosenUnit}`.trim();
             state.answers[q.id] = { correct: isCorrect, userDisplay: display };
-            renderExplanation(card, q, isCorrect, display);
+            renderExplanation(card, q, isCorrect, display, customWrongHtml);
             if (isCorrect) {
               Celebrate.celebrateAnswer();
             } else {

@@ -1574,8 +1574,147 @@ img, video {
   display: flex;
   gap: 8px;
 }
-.step-box .inline-pair input { flex: 1.2; font-family: var(--font-mono); }
-.step-box .inline-pair select { flex: 0.9; font-family: var(--font-mono); }
+.step-box .inline-pair input { flex: 1.2; min-width: 0; font-family: var(--font-mono); }
+.step-box .inline-pair select { flex: 0.9; min-width: 0; font-family: var(--font-mono); }
+
+/* ---------- Lesson Quiz Guided Procedure ("Цео поступак") ---------- */
+.postupak-banner {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
+  border-radius: 18px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.postupak-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #78350f;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  flex: 1 1 320px;
+}
+.postupak-banner-text strong {
+  color: #92400e;
+  font-size: 0.98rem;
+}
+.postupak-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.postupak-pill {
+  appearance: none;
+  border: 2px solid #d97706;
+  background: #ffffff;
+  color: #92400e;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+.postupak-pill:hover {
+  transform: translateY(-1px);
+  background: #fef9c3;
+}
+.postupak-pill.active {
+  background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+  border-color: var(--teal-dark);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.postupak-notebook-box {
+  background: #fdfcf7;
+  border: 2px dashed #cbd5e1;
+  border-radius: 16px;
+  padding: 14px;
+  margin-top: 8px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.postupak-nb-head {
+  font-weight: 800;
+  font-size: 0.89rem;
+  color: var(--teal-dark);
+  margin-bottom: 10px;
+}
+.postupak-notebook-box .step-grid {
+  margin-bottom: 10px;
+}
+.postupak-notebook-box .step-box {
+  min-width: 0;
+  max-width: 100%;
+}
+.postupak-notebook-box .step-box select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.postupak-scratch-wrap {
+  margin-bottom: 12px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.postupak-scratch-wrap summary {
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+.postupak-scratch {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  background: #ffffff;
+  color: var(--ink);
+  resize: vertical;
+}
+.postupak-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.postupak-missing-msg {
+  color: #be123c;
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+.postupak-step-issues {
+  background: #ffe4e6;
+  border-left: 4px solid #e11d48;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #881337;
+}
+.paper-note-mini {
+  margin-top: 7px;
+  font-size: 0.84rem;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: inline-block;
+}
 
 .mode-switcher {
   display: flex;
@@ -2409,9 +2548,39 @@ img, video {
   .quiz-num-input,
   .quiz-unit-select,
   .step-box input,
-  .step-box select {
+  .step-box select,
+  .postupak-scratch {
     font-size: 16px !important;
     min-height: 42px;
+  }
+  .postupak-banner {
+    padding: 12px 13px;
+    gap: 10px;
+  }
+  .postupak-pill {
+    width: 100%;
+    text-align: center;
+    padding: 9px 12px;
+  }
+  .postupak-notebook-box {
+    padding: 11px 10px;
+  }
+  .postupak-notebook-box .step-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .postupak-notebook-box .inline-pair {
+    flex-wrap: wrap;
+  }
+  .postupak-notebook-box .inline-pair input {
+    flex: 1 1 130px;
+  }
+  .postupak-notebook-box .inline-pair select {
+    flex: 1 1 120px;
+    white-space: nowrap;
+  }
+  .postupak-actions .btn {
+    width: 100%;
   }
 
   .game-controls {
