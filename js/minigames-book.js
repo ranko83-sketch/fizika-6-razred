@@ -380,7 +380,7 @@
         <div class="game-controls">
           ${duels.map((_, i) => `<button class="ctrl-btn ${i === idx ? 'active' : ''}" data-i="${i}">Двобој ${i + 1}</button>`).join('')}
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;margin-bottom:14px;">
           <div style="background:#f0fdfa;border:2px solid #99f6e4;border-radius:16px;padding:16px;text-align:center;">
             <h4 style="margin:0 0 6px;">👤 ${d.aName}</h4>
             <div class="math" style="font-size:1.15rem;">l = (${d.aX} ± ${d.aDx}) cm</div>
@@ -598,7 +598,7 @@
         ${worlds.map((x, i) => `<button class="ctrl-btn ${i === 0 ? 'active' : ''}" data-w="${x.id}">${x.name}</button>`).join('')}
         <div class="ctrl-group">⚖️ Маса <span class="math">m</span>: <strong id="t44-m">50</strong> kg <input type="range" id="s44-m" min="10" max="100" step="5" value="50" /></div>
       </div>
-      <div id="g44-panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;"></div>
+      <div id="g44-panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;"></div>
     `;
     const panel = container.querySelector('#g44-panel');
     function draw() {
@@ -879,7 +879,7 @@
         <div class="game-controls">
           ${spots.map((x, i) => `<button class="ctrl-btn ${i === idx ? 'active' : ''}" data-i="${i}">${x.name}</button>`).join('')}
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;">
           <div style="background:#f0fdfa;border:2px solid #99f6e4;border-radius:16px;padding:15px;text-align:center;">
             <div style="font-size:0.82rem;font-weight:800;color:var(--teal-dark);">НАДМОРСКА ВИСИНА</div>
             <div style="font-size:1.6rem;font-weight:900;font-family:var(--font-mono);">${s.alt} m</div>

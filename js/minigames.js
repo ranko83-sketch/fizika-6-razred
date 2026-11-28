@@ -391,19 +391,35 @@
           </div>
         `;
         drawWalkCanvas(body.querySelector('#c-walk'));
-        body.querySelectorAll('[data-go]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const target = btn.dataset.go;
-            const cur = pathLog[pathLog.length - 1];
-            if (target === cur) return;
-            const d = edges[`${cur}-${target}`] || 250;
-            pathLog.push(target);
-            totalDist += d;
-            render();
-            if (totalDist === 1500 && target === 'skola' && pathLog.length >= 4) {
-              Celebrate.celebrateAnswer('Браво! Пређени пут је 1500 m! 🗺️', 'Сјајно си показала да се пређени пут увек сабира!');
-            }
+        const handleMoveTo = (target) => {
+          const cur = pathLog[pathLog.length - 1];
+          if (!target || target === cur) return;
+          const d = edges[`${cur}-${target}`] || 250;
+          pathLog.push(target);
+          totalDist += d;
+          render();
+          if (totalDist === 1500 && target === 'skola' && pathLog.length >= 4) {
+            Celebrate.celebrateAnswer('Браво! Пређени пут је 1500 m! 🗺️', 'Сјајно си показала да се пређени пут увек сабира!');
+          }
+        };
+        const walkCv = body.querySelector('#c-walk');
+        if (walkCv) {
+          walkCv.style.cursor = 'pointer';
+          walkCv.addEventListener('click', (ev) => {
+            const rect = walkCv.getBoundingClientRect();
+            const mx = (ev.clientX - rect.left) * (walkCv.width / rect.width);
+            const my = (ev.clientY - rect.top) * (walkCv.height / rect.height);
+            let hit = null;
+            let best = 42;
+            Object.entries(nodes).forEach(([k, n]) => {
+              const dist = Math.hypot(mx - n.x, my - n.y);
+              if (dist < best) { best = dist; hit = k; }
+            });
+            if (hit) handleMoveTo(hit);
           });
+        }
+        body.querySelectorAll('[data-go]').forEach((btn) => {
+          btn.addEventListener('click', () => handleMoveTo(btn.dataset.go));
         });
         body.querySelector('#walk-reset').addEventListener('click', () => {
           pathLog = ['kuca'];
@@ -445,12 +461,12 @@
         const my = (na.y + nb.y) / 2;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.roundRect(mx - 24, my - 11, 48, 20, 8);
+        ctx.roundRect(mx - 28, my - 12, 56, 22, 8);
         ctx.fill();
-        ctx.fillStyle = '#475569';
-        ctx.font = 'bold 11px JetBrains Mono, monospace';
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 13px JetBrains Mono, monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`${dist} m`, mx, my + 3);
+        ctx.fillText(`${dist} m`, mx, my + 4);
       });
 
       // Draw glowing walked path
@@ -479,9 +495,9 @@
         ctx.lineWidth = 4;
         ctx.stroke();
         ctx.fillStyle = '#162447';
-        ctx.font = 'bold 13px Nunito, sans-serif';
+        ctx.font = 'bold 15px Nunito, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(Translit.formatText(n.label), n.x, n.y + 38);
+        ctx.fillText(Translit.formatText(n.label), n.x, n.y + 40);
       });
     }
 
@@ -520,17 +536,17 @@
       }[selectedVar];
 
       container.innerHTML = `
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;">
           <!-- Interactive Formula Triangle -->
           <div style="background:#fffdf4;border:2px solid #fcd34d;border-radius:18px;padding:18px;text-align:center;">
             <h3 style="margin:0 0 8px;font-family:var(--font-head);">🔺 Златни троугао (Кликни шта тражиш!)</h3>
             <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0;">
-              <button class="ctrl-btn ${selectedVar === 's' ? 'active' : ''}" data-tri="s" style="width:120px;font-size:1.3rem;padding:12px;">s <small style="font-size:0.75rem;">(пут)</small></button>
-              <div style="width:190px;height:3px;background:var(--ink);border-radius:2px;"></div>
-              <div style="display:flex;gap:12px;align-items:center;">
-                <button class="ctrl-btn ${selectedVar === 'v' ? 'active' : ''}" data-tri="v" style="width:105px;font-size:1.25rem;padding:11px;">v <small style="font-size:0.72rem;">(брзина)</small></button>
+              <button class="ctrl-btn ${selectedVar === 's' ? 'active' : ''}" data-tri="s" style="width:min(120px,100%);font-size:1.3rem;padding:12px;">s <small style="font-size:0.75rem;">(пут)</small></button>
+              <div style="width:min(190px,100%);height:3px;background:var(--ink);border-radius:2px;"></div>
+              <div style="display:flex;gap:10px;align-items:center;max-width:100%;">
+                <button class="ctrl-btn ${selectedVar === 'v' ? 'active' : ''}" data-tri="v" style="width:min(105px,42vw);font-size:1.25rem;padding:11px;">v <small style="font-size:0.72rem;">(брзина)</small></button>
                 <span style="font-weight:900;font-size:1.3rem;">·</span>
-                <button class="ctrl-btn ${selectedVar === 't' ? 'active' : ''}" data-tri="t" style="width:105px;font-size:1.25rem;padding:11px;">t <small style="font-size:0.72rem;">(време)</small></button>
+                <button class="ctrl-btn ${selectedVar === 't' ? 'active' : ''}" data-tri="t" style="width:min(105px,42vw);font-size:1.25rem;padding:11px;">t <small style="font-size:0.72rem;">(време)</small></button>
               </div>
             </div>
             <div class="formula-card-inline" style="font-size:1.35rem;margin-bottom:8px;">${formulaInfo.f}</div>

@@ -2132,3 +2132,385 @@ img, video {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   MOBILE-READY LAYER (<= 1040px / <= 768px / <= 420px)
+   Desktop (> 1040px) остаје 100% НЕТАКНУТ!
+   ========================================================= */
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.btn-mobile-menu,
+.sidebar-backdrop,
+.sb-mobile-head,
+.mob-canvas-zoom-btn {
+  display: none;
+}
+
+@media (max-width: 1040px) {
+  .btn-mobile-menu {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 1.25rem;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-mobile-menu:hover {
+    border-color: var(--teal);
+    background: var(--teal-light);
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
+    z-index: 940;
+  }
+  .sidebar-backdrop.hidden {
+    display: none;
+  }
+
+  .app-sidebar {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(315px, 86vw);
+    height: 100vh;
+    max-height: 100dvh;
+    z-index: 950;
+    background: #fffdf7;
+    border-right: 2.5px solid var(--border);
+    box-shadow: 14px 0 38px rgba(15, 23, 42, 0.24);
+    transform: translateX(-106%);
+    transition: transform 0.24s cubic-bezier(.22, 1, .36, 1);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 14px 36px;
+  }
+  .app-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .sb-mobile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+    border-bottom: 2px solid var(--border);
+    font-family: var(--font-head);
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+  .sb-mobile-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-soft);
+    font-weight: 900;
+    font-size: 0.95rem;
+    cursor: pointer;
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar-inner {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .brand-btn {
+    padding: 2px 4px;
+    gap: 8px;
+  }
+  .brand-star {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+    border-radius: 10px;
+  }
+  .brand-text strong {
+    font-size: 0.98rem;
+  }
+  .brand-text small {
+    font-size: 0.72rem;
+  }
+  .topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .progress-pill {
+    padding: 5px 10px;
+    font-size: 0.82rem;
+  }
+  .btn-kontrolni-nav {
+    padding: 7px 12px;
+    font-size: 0.84rem;
+  }
+  .icon-pill {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    min-height: 36px;
+  }
+
+  .app-root {
+    min-width: 0;
+    padding: 12px 10px 88px;
+  }
+  .learn-studio-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learn-studio-grid > *,
+  .minigame-section > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .hero-card,
+  .lesson-hero,
+  .kontrolni-banner {
+    padding: 16px 14px;
+    gap: 16px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .hero-card h1 {
+    font-size: 1.46rem;
+  }
+  .lesson-hero h1 {
+    font-size: 1.35rem;
+  }
+  .hero-cta-row {
+    gap: 8px;
+  }
+  .hero-cta-row .btn {
+    width: 100%;
+  }
+
+  .lessons-grid,
+  .concept-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .concept-card,
+  .formula-anim-studio,
+  .worked-example,
+  .minigame-section,
+  .quiz-section,
+  .kontrolni-sheet {
+    padding: 14px 12px;
+    border-radius: 18px;
+  }
+  .formula-anim-studio {
+    padding: 13px 10px;
+  }
+  .solution-notebook {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .lesson-topbar {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .lesson-stepper {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .lesson-stepper .step-tab {
+    width: 100%;
+    text-align: center;
+    padding: 8px 8px;
+    font-size: 0.8rem;
+    border-radius: 12px;
+  }
+  .chapter-switcher-pills {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chapter-switcher-pills .step-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 7px 11px;
+    font-size: 0.8rem;
+  }
+
+  .kontrolni-chapter-tabs {
+    padding: 8px;
+    gap: 6px;
+  }
+  .k-ch-tab {
+    flex: 1 1 calc(50% - 6px);
+    text-align: center;
+    padding: 9px 10px;
+    font-size: 0.82rem;
+  }
+  .kontrolni-problem,
+  .quiz-card {
+    padding: 14px 12px;
+    border-radius: 16px;
+  }
+  .quiz-options {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .quiz-opt-btn {
+    min-height: 44px;
+    padding: 11px 12px;
+    font-size: 0.92rem;
+  }
+  .quiz-num-input,
+  .quiz-unit-select,
+  .step-box input,
+  .step-box select {
+    font-size: 16px !important;
+    min-height: 42px;
+  }
+
+  .game-controls {
+    gap: 8px;
+  }
+  .ctrl-group {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    flex-wrap: wrap;
+  }
+  .ctrl-group input[type="range"] {
+    flex: 1 1 130px;
+    min-height: 28px;
+  }
+  .ctrl-btn {
+    min-height: 40px;
+    padding: 8px 11px;
+    font-size: 0.85rem;
+  }
+  .fa-tab {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .btn {
+    padding: 11px 16px;
+    font-size: 0.93rem;
+  }
+  .btn-sm {
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+  .lesson-nav-footer {
+    flex-direction: column;
+  }
+  .lesson-nav-footer .btn {
+    width: 100%;
+  }
+
+  /* Mobile Canvas Readability & Pan-Zoom Toggle */
+  .fa-canvas-box,
+  .game-canvas-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .mob-canvas-zoom-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    position: sticky;
+    left: 8px;
+    margin: 6px 8px 6px 8px;
+    border: 1.5px solid #99e2df;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--teal-dark);
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+  .fa-canvas-box.is-zoomed,
+  .game-canvas-wrap.is-zoomed {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    max-width: 100%;
+  }
+  .fa-canvas-box.is-zoomed canvas,
+  .game-canvas-wrap.is-zoomed canvas {
+    width: 680px;
+    max-width: none;
+    height: auto;
+  }
+
+  /* Compact round Formulas FAB on phones so it stays out of the way */
+  .fab-formulas {
+    bottom: 12px;
+    right: 12px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+  }
+  .fab-formulas span:last-child {
+    display: none;
+  }
+  .celebration-toast {
+    top: 66px;
+    bottom: auto;
+    left: 10px;
+    right: 10px;
+  }
+  .celebration-toast-card {
+    padding: 10px 12px;
+    gap: 10px;
+    max-width: 100%;
+  }
+  .toast-video-wrap {
+    width: 92px;
+  }
+  .victory-modal {
+    padding: 12px;
+  }
+  .victory-card {
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 22px;
+  }
+  .victory-body {
+    padding: 16px 14px 20px;
+  }
+  .victory-body h2 {
+    font-size: 1.35rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-text small {
+    display: none;
+  }
+  .btn-kontrolni-nav {
+    padding: 6px 10px;
+    font-size: 0.79rem;
+  }
+}

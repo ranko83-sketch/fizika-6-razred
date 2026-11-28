@@ -88,6 +88,39 @@
     cleanups = [];
   }
 
+  /* ===================== MOBILE DRAWER & CANVAS ZOOM HELPERS ===================== */
+  function openMobileDrawer() {
+    const sb = document.getElementById('app-sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
+    if (sb) sb.classList.add('mobile-open');
+    if (bd) bd.classList.remove('hidden');
+  }
+
+  function closeMobileDrawer() {
+    const sb = document.getElementById('app-sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
+    if (sb) sb.classList.remove('mobile-open');
+    if (bd) bd.classList.add('hidden');
+  }
+
+  function attachMobileCanvasZoom(container) {
+    if (!container) return;
+    container.querySelectorAll('.fa-canvas-box, .game-canvas-wrap').forEach((box) => {
+      if (!box.querySelector('canvas') || box.querySelector('.mob-canvas-zoom-btn')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mob-canvas-zoom-btn';
+      btn.innerHTML = '🔍 Увећај шему';
+      btn.addEventListener('click', () => {
+        const zoomed = box.classList.toggle('is-zoomed');
+        btn.innerHTML = Translit.formatText(zoomed ? '↙ Врати величину' : '🔍 Увећај шему');
+        btn.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+      });
+      box.appendChild(btn);
+      if (global.Translit) global.Translit.applyToNode(btn);
+    });
+  }
+
   /* ===================== PERSISTENT HD ACCORDION SIDEBAR ===================== */
   function renderSidebar() {
     const sb = document.getElementById('app-sidebar');
@@ -101,6 +134,10 @@
 
     sb.innerHTML = `
       <div class="sb-inner">
+        <div class="sb-mobile-head">
+          <strong>📚 Садржај књиге</strong>
+          <button type="button" class="sb-mobile-close" id="sb-mobile-close" aria-label="Затвори мени">✕</button>
+        </div>
         <button class="sb-nav-item sb-home ${currentRoute.type === 'home' ? 'active' : ''}" id="sb-home">
           <span class="sb-ico">📚</span>
           <span class="sb-lbl">Цела књига (6 погл.)</span>
@@ -162,13 +199,16 @@
       </div>
     `;
 
-    sb.querySelector('#sb-home').addEventListener('click', openHome);
+    const sbClose = sb.querySelector('#sb-mobile-close');
+    if (sbClose) sbClose.addEventListener('click', closeMobileDrawer);
+    sb.querySelector('#sb-home').addEventListener('click', () => { closeMobileDrawer(); openHome(); });
     sb.querySelector('#sb-kontrolni').addEventListener('click', () => {
+      closeMobileDrawer();
       const kKey = activeChapter.hasKontrolni ? activeChapter.kontrolniKey : 'ch3';
       openKontrolni(kKey);
     });
     sb.querySelectorAll('[data-open-ch]').forEach((btn) => {
-      btn.addEventListener('click', () => openChapter(btn.dataset.openCh));
+      btn.addEventListener('click', () => { closeMobileDrawer(); openChapter(btn.dataset.openCh); });
     });
     sb.querySelectorAll('[data-toggle-ch]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
@@ -179,7 +219,7 @@
       });
     });
     sb.querySelectorAll('.sb-lesson-btn').forEach((btn) => {
-      btn.addEventListener('click', () => openLesson(btn.dataset.lid));
+      btn.addEventListener('click', () => { closeMobileDrawer(); openLesson(btn.dataset.lid); });
     });
 
     if (global.Translit) global.Translit.applyToNode(sb);
@@ -188,6 +228,7 @@
   /* ===================== HOME VIEW (ALL 6 CHAPTERS) ===================== */
   function openHome() {
     cleanupCurrentView();
+    closeMobileDrawer();
     currentRoute = { type: 'home', id: null, chapterId: expandedChapterId || 'ch3' };
     renderSidebar();
 
@@ -308,6 +349,7 @@
   /* ===================== CHAPTER VIEW (BITE-SIZED PARTS!) ===================== */
   function openChapter(chId) {
     cleanupCurrentView();
+    closeMobileDrawer();
     const ch = BookIndex.getChapter(chId);
     expandedChapterId = ch.id;
     currentRoute = { type: 'chapter', id: ch.id, chapterId: ch.id };
@@ -402,6 +444,7 @@
   /* ===================== LESSON VIEW ===================== */
   function openLesson(id) {
     cleanupCurrentView();
+    closeMobileDrawer();
     const lesson = BookIndex.getLesson(id);
     const ch = BookIndex.getChapter(lesson.chapterId);
     expandedChapterId = ch.id;
@@ -530,12 +573,14 @@
     if (global.FormulaAnimations && animHost) {
       const animCleanup = FormulaAnimations.mountFormulaAnimation(lesson.animKey || lesson.id, animHost);
       if (animCleanup) cleanups.push(animCleanup);
+      attachMobileCanvasZoom(animHost);
     }
 
     // Mount Mini-Game
     const mgHost = root.querySelector('#minigame-host');
     const mgCleanup = MiniGames.mountMiniGame(lesson.minigame.id, mgHost);
     if (mgCleanup) cleanups.push(mgCleanup);
+    attachMobileCanvasZoom(mgHost);
 
     // Mount End-of-Lesson Quiz
     const qHost = root.querySelector('#sec-quiz');
@@ -554,6 +599,7 @@
   /* ===================== KONTROLNI VIEW ===================== */
   function openKontrolni(chapterKey = 'ch3') {
     cleanupCurrentView();
+    closeMobileDrawer();
     const targetCh = (typeof chapterKey === 'string' && chapterKey.startsWith('ch')) ? chapterKey : 'ch3';
     currentRoute = { type: 'kontrolni', id: targetCh, chapterId: targetCh };
     expandedChapterId = targetCh;
@@ -578,8 +624,18 @@
   document.addEventListener('DOMContentLoaded', () => {
     updateHeaderStats();
 
-    document.getElementById('btn-home').addEventListener('click', openHome);
-    document.getElementById('btn-kontrolni-top').addEventListener('click', () => openKontrolni('ch3'));
+    document.getElementById('btn-home').addEventListener('click', () => { closeMobileDrawer(); openHome(); });
+    document.getElementById('btn-kontrolni-top').addEventListener('click', () => { closeMobileDrawer(); openKontrolni('ch3'); });
+    const mobMenuBtn = document.getElementById('btn-mobile-menu');
+    const sbBackdrop = document.getElementById('sidebar-backdrop');
+    if (mobMenuBtn) {
+      mobMenuBtn.addEventListener('click', () => {
+        const sb = document.getElementById('app-sidebar');
+        if (sb && sb.classList.contains('mobile-open')) closeMobileDrawer();
+        else openMobileDrawer();
+      });
+    }
+    if (sbBackdrop) sbBackdrop.addEventListener('click', closeMobileDrawer);
     document.getElementById('btn-script-toggle').addEventListener('click', () => {
       Translit.toggleScript();
     });
@@ -592,6 +648,10 @@
     const closeNativeBtn = document.getElementById('btn-native-close');
 
     if (fsBtn) {
+      const supportsFs = isNativeHost || Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+      if (!supportsFs) {
+        fsBtn.style.display = 'none';
+      }
       fsBtn.addEventListener('click', () => {
         if (isNativeHost) {
           window.chrome.webview.postMessage('toggle-fullscreen');

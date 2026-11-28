@@ -843,7 +843,7 @@
           ctx.font = '800 16px JetBrains Mono, monospace';
           ctx.fillStyle = '#34d399';
           ctx.fillText(b.top, cx, 189);
-          ctx.font = '800 11px Nunito, sans-serif';
+          ctx.font = '800 12px Nunito, sans-serif';
           ctx.fillStyle = '#fde68a';
           ctx.fillText(tr(b.bot), cx, 212);
         }
@@ -1212,15 +1212,15 @@
         ctx.fillText('t [s]', g.x + g.w + 4, g.y + g.h + 18);
 
         // Ticks on t-axis
-        ctx.font = '700 10px JetBrains Mono, monospace';
+        ctx.font = '700 12px JetBrains Mono, monospace';
         ctx.fillStyle = '#64748b';
         ctx.textAlign = 'center';
         [0, 4, 7, 10].forEach((tt) => {
           const tx = g.x + (tt / tMax) * g.w;
-          ctx.fillText(String(tt), tx, g.y + g.h + 14);
+          ctx.fillText(String(tt), tx, g.y + g.h + 15);
         });
         ctx.textAlign = 'right';
-        ctx.fillText(String(maxY), g.x - 6, g.y + 8);
+        ctx.fillText(String(maxY), g.x - 6, g.y + 9);
         ctx.fillText('0', g.x - 6, g.y + g.h + 4);
       }
 
@@ -1228,7 +1228,7 @@
       drawAxes(g2, 'v [m/s]', 8);
 
       // Pause label
-      ctx.font = '800 10px Nunito, sans-serif';
+      ctx.font = '800 11.5px Nunito, sans-serif';
       ctx.fillStyle = '#be123c';
       ctx.textAlign = 'center';
       ctx.fillText(tr('ПАУЗА'), g1.x + (5.5 / tMax) * g1.w, g1.y + 24);
